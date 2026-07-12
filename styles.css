@@ -139,8 +139,7 @@ a {
   color: var(--steel-2);
 }
 
-.status-online,
-.phosphor {
+.status-online {
   color: var(--phosphor);
 }
 
@@ -297,7 +296,7 @@ h1 {
 .record-row dt,
 .record-row dd {
   margin: 0;
-  font-size: 0.59rem;
+  font-size: 0.68rem;
   line-height: 1.5;
   letter-spacing: 0.08em;
 }
@@ -307,7 +306,7 @@ h1 {
 }
 
 .record-row dd {
-  color: var(--ash-2);
+  color: var(--bone);
   text-align: right;
 }
 
