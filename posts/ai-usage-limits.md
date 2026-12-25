@@ -1,7 +1,6 @@
 ---
 title: More than counting tokens
-description: What counts as usage, when should a request be rejected, and what
-  happens if the server cannot verify your quota?
+description: "Learning system design through everyone's favorite AI feature: usage limits."
 status: published
 date: 2026-12-24
 series: Designing a system for AI usage limits
