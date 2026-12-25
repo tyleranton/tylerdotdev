@@ -3,7 +3,7 @@ export const seriesList = [
   {
     title: 'Designing a system for AI usage limits',
     url: '/writing/ai-usage-limits/',
-    description: 'How do you count usage across five-hour and weekly windows, enforce limits when requests overlap, and handle resets?'
+    description: "Most of us only think about AI usage limits when we hit them. I'm using them as an excuse to learn more about distributed systems."
   }
 ]
 
