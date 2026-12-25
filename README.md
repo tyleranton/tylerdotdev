@@ -22,6 +22,8 @@ npm run preview -- "/path/to/Article title.md" --slug example-post
 
 Open `/writing/example-post/`. Repeat after editing the source. The command refreshes a Git-ignored copy in `drafts/`. It does not edit the source or sync the whole vault. Supply `--series "Series name" --part 1` together for a series. Optional `--description` sets a summary for sharing and RSS. These fields and the slug may also live in the source front matter.
 
+For a series listed in `scripts/series.js`, use its exact title with `--series` and the next part number. The overview lists parts in numerical order. Each part lives under the series URL with its own slug. The first AI usage limits post keeps its original source filename and RSS ID, with a front matter `slug` for the new URL.
+
 Use ordinary Markdown links. Resolve private wikilinks and comments first. Use fenced `mermaid` blocks for build-time SVG diagrams. Include Mermaid accessibility titles and descriptions where appropriate. No Mermaid code is shipped to readers.
 
 ## Prepare a release

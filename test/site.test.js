@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -80,4 +80,37 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   writeFileSync(join(cwd, 'posts/first.md'), note + 'Withdrawn')
   build()
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
+})
+
+test('series overview lists published parts in sequence with distinct article URLs', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tyler-series-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  for (const name of ['src', 'scripts', 'package.json', 'eleventy.config.js', 'CNAME', '.nojekyll']) {
+    cpSync(name, join(cwd, name), { recursive: true })
+  }
+  symlinkSync(resolve('node_modules'), join(cwd, 'node_modules'), 'dir')
+  mkdirSync(join(cwd, 'posts'))
+  cpSync('posts/ai-usage-limits.md', join(cwd, 'posts/ai-usage-limits.md'))
+  const base = '/writing/ai-usage-limits/'
+  const url = base + 'more-than-counting-tokens/'
+  writeFileSync(join(cwd, 'posts/second.md'), [
+    '---', 'title: Second example', 'series: Designing a system for AI usage limits',
+    'status: published', 'part: 2', 'date: 2026-12-25', '---', 'Example.'
+  ].join('\n'))
+  execFileSync(process.execPath, ['node_modules/@11ty/eleventy/cmd.cjs'], { cwd })
+  const read = path => readFileSync(join(cwd, '_site', path), 'utf8')
+  const overview = read(base + 'index.html')
+  const first = read(url + 'index.html')
+  assert.ok(overview.includes('href="' + url + '"'))
+  assert.ok(overview.indexOf(url) < overview.indexOf(base + 'second/'))
+  assert.ok(first.includes('class="series" href="' + base + '"'))
+  assert.ok(first.includes('rel="next" href="' + base + 'second/"'))
+  for (const path of [base, url]) {
+    const html = read(path + 'index.html')
+    assert.ok(html.includes('rel="canonical" href="https://tyler.dev' + path + '"'))
+    assert.ok(html.includes('property="og:image" content="https://tyler.dev' + path + 'og-image.png"'))
+    assert.ok(existsSync(join(cwd, '_site', path, 'og-image.png')))
+  }
+  assert.ok(read('feed.xml').includes('<link>https://tyler.dev' + url + '</link>'))
+  assert.ok(read('feed.xml').includes('<guid isPermaLink="false">https://tyler.dev' + base + '</guid>'))
 })

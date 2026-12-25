@@ -50,8 +50,8 @@ function article(logo, post) {
     const y = 310 + size * (.34 + (i - (lines.length - 1) / 2) * 1.15)
     return `<text x="78" y="${y}" font-size="${size}" letter-spacing="-2">${escape(line)}</text>`
   }).join('')
-  const label = post.series ? 'PART ' + post.part : 'WRITING'
-  const detail = post.series || post.date || 'Draft'
+  const label = post.parts ? 'SERIES' : post.series ? 'PART ' + post.part : 'WRITING'
+  const detail = post.parts ? 'Tyler Anton' : post.series || post.date || 'Draft'
   const x = 82 + label.length * 19 + 80
   const footer = fit(detail, 1118 - x, 32, 22, 1)
   return `${logo(121, 100, .68)}

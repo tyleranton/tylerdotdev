@@ -9,7 +9,7 @@ permalink: "{{ post.url }}"
 ---
 <article>
   {% if post.series %}
-  <div class="byline"><span class="series">{{ post.series | escape }}</span><span class="part">Part {{ post.part }}</span></div>
+  <div class="byline">{% if post.seriesUrl %}<a class="series" href="{{ post.seriesUrl }}">{{ post.series | escape }}</a>{% else %}<span class="series">{{ post.series | escape }}</span>{% endif %}<span class="part">Part {{ post.part }}</span></div>
   {% endif %}
   <h1>{{ post.title | escape }}</h1>
   <div class="metadata"><span class="author">Tyler Anton</span>{% include "date.njk" %}<span class="duration">{{ post.minutes }} min read</span></div>

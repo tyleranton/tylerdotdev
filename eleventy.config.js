@@ -1,3 +1,4 @@
+import { seriesPages } from './scripts/series.js'
 import { writeCards } from './scripts/cards.js'
 import { rm } from 'node:fs/promises'
 import { loadPosts } from './scripts/posts.js'
@@ -6,7 +7,9 @@ export default function (config) {
   const preview = process.env.ELEVENTY_RUN_MODE === 'watch' && process.env.TYLER_PREVIEW === '1'
   config.addGlobalData('preview', preview)
   let posts
+  let series
   config.addGlobalData('posts', () => posts)
+  config.addGlobalData('seriesPages', () => series)
   config.addWatchTarget("src/_includes/mark.svg")
   config.addWatchTarget('posts/')
   if (preview) {
@@ -23,10 +26,11 @@ export default function (config) {
   // Remove stale pages when a slug changes or a post is withdrawn.
   config.on('eleventy.before', async ({ dir }) => {
     posts = await loadPosts(preview)
+    series = seriesPages(posts)
     if (['_site', '_preview'].includes(dir.output)) {
       await rm(dir.output + '/writing', { recursive: true, force: true })
     }
   })
-  config.on('eleventy.after', ({ dir }) => writeCards(dir.output, posts))
+  config.on('eleventy.after', ({ dir }) => writeCards(dir.output, [...posts, ...series]))
   return { dir: { input: 'src', output: preview ? '_preview' : '_site' }, templateFormats: ['njk'] }
 }

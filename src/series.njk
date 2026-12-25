@@ -1,0 +1,23 @@
+---
+layout: base.njk
+section: archive
+pagination:
+  data: seriesPages
+  size: 1
+  alias: overview
+permalink: "{{ overview.url }}"
+---
+<div class="byline"><span class="part">Series</span></div>
+<h1 class="series-title">{{ overview.title | escape }}</h1>
+<p>{{ overview.description | escape }}</p>
+<ol class="entries">
+  {% for post in overview.parts %}
+  <li>
+    <a class="entry" href="{{ post.url }}">
+      <span class="entry-title">{{ post.title | escape }}</span>
+      <span class="metadata"><span class="part">Part {{ post.part }}</span>{% include "date.njk" %}<span class="duration">{{ post.minutes }} min read</span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>

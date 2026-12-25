@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set pageTitle = (post.title + " — Tyler Anton") if post else title %}
-  {% set summary = post.description if post else description %}
+  {% set subject = post or overview %}
+  {% set pageTitle = (subject.title + " — Tyler Anton") if subject else title %}
+  {% set summary = subject.description if subject else description %}
   <title>{{ pageTitle | escape }}</title>
   <meta name="description" content="{{ summary | escape }}">
   {% if preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
@@ -14,8 +15,8 @@
   <meta property="og:description" content="{{ summary | escape }}">
   <meta property="og:type" content="{{ 'article' if post else 'website' }}">
   <meta property="og:url" content="{{ origin }}{{ page.url }}">
-  {% set image = origin + (post.url if post else "/") + "og-image.png" %}
-  {% set alt = (post.title + " — Tyler Anton, tyler.dev") if post else "tyler.dev — Tyler Anton" %}
+  {% set image = origin + (subject.url if subject else "/") + "og-image.png" %}
+  {% set alt = (subject.title + " — Tyler Anton, tyler.dev") if subject else "tyler.dev — Tyler Anton" %}
   <meta property="og:image" content="{{ image }}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -37,7 +38,7 @@
     {% if section != "home" %}
     <div class="mast">
       <a class="signature" href="/"><img src="/favicon.svg" alt="" width="38" height="38"><span>tyler<span class="dot">.</span>dev</span></a>
-      <a class="back" href="{{ '/writing/' if post else '/' }}"><span aria-hidden="true">←</span> <span class="link-label">{{ 'All writing' if post else 'Home' }}</span></a>
+      <a class="back" href="{{ '/writing/' if subject else '/' }}"><span aria-hidden="true">←</span> <span class="link-label">{{ 'All writing' if subject else 'Home' }}</span></a>
     </div>
     {% endif %}
     {{ content | safe }}

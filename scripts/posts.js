@@ -1,3 +1,4 @@
+import { seriesList } from './series.js'
 import { readdir, readFile } from 'node:fs/promises'
 import { splitPost, validatePost, validateSlug } from './metadata.js'
 import MarkdownIt from 'markdown-it'
@@ -60,8 +61,15 @@ export async function loadPosts(preview) {
       if (!draft && data.status !== 'published') continue
       const { title, description, series, part, date } = data
       validatePost(data, body, draft)
+      const seriesUrl = seriesList.find(item => item.title === series)?.url
+      const pageSlug = data.slug ?? slug
+      validateSlug(pageSlug)
+      const url = (seriesUrl || '/writing/') + pageSlug + '/'
+      if (seriesList.some(item => item.url === url) || posts.some(p => p.url === url)) {
+        throw new Error('Duplicate writing URL ' + url)
+      }
       posts.push({
-        slug, title, series, part, date, draft, url: '/writing/' + slug + '/',
+        slug, title, series, part, date, draft, url, seriesUrl, feedId: data.feedId,
         description: description || body.split(/\n\s*\n/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'),
         minutes: Math.max(1, Math.round(body.split(/\s+/).length / 225)),
         html: await renderMarkdown(body, slug)

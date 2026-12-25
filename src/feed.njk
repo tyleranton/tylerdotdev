@@ -12,7 +12,7 @@ permalink: /feed.xml
     <item>
       <title>{{ post.title | escape }}</title>
       <link>{{ origin }}{{ post.url }}</link>
-      <guid>{{ origin }}{{ post.url }}</guid>
+      {% if post.feedId %}<guid isPermaLink="false">{{ post.feedId | escape }}</guid>{% else %}<guid>{{ origin }}{{ post.url }}</guid>{% endif %}
       <pubDate>{{ post.date | utc }}</pubDate>
       <description>{{ post.description | escape }}</description>
     </item>

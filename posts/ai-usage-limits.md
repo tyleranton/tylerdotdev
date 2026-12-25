@@ -1,5 +1,7 @@
 ---
 title: More than counting tokens
+slug: more-than-counting-tokens
+feedId: https://tyler.dev/writing/ai-usage-limits/
 description: "Learning system design through everyone's favorite AI feature: usage limits."
 status: published
 date: 2026-12-24
