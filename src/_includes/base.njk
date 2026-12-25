@@ -27,6 +27,8 @@
   <meta name="twitter:image:alt" content="{{ alt | escape }}">
   {% if section == "home" %}
   {% include "profile.njk" %}
+  {% elif post and not post.draft %}
+  <script type="application/ld+json">{{ post | blogPosting(origin, image) | safe }}</script>
   {% endif %}
   <meta name="theme-color" content="#050606">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">

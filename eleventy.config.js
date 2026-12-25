@@ -20,6 +20,27 @@ export default function (config) {
   config.addFilter('latest', posts => posts.slice(0, 3))
   config.addFilter('utc', date => new Date(date).toUTCString())
   config.addFilter('publishedOnly', posts => posts.filter(post => !post.draft))
+  config.addFilter('sitemapPaths', pages => {
+    const publicPages = pages.filter(({ data }) =>
+      data.layout === 'base.njk' && !data.post?.draft &&
+      (!data.overview || data.overview.parts.some(part => !part.draft)))
+    return [...new Set(publicPages.map(page => page.url))].sort()
+  })
+  config.addFilter('blogPosting', (post, origin, image) => JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    author: {
+      '@type': 'Person',
+      '@id': origin + '/#person',
+      name: 'Tyler Anton',
+      url: origin + '/'
+    },
+    datePublished: post.date,
+    url: origin + post.url,
+    mainEntityOfPage: origin + post.url,
+    image
+  }).replaceAll('<', '\\u003c'))
   for (const file of ['CNAME', '.nojekyll', 'src/fonts', 'src/*.css', 'src/*.svg']) {
     config.addPassthroughCopy(file)
   }

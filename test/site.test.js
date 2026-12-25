@@ -6,6 +6,16 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { validatePost, validateSlug } from '../scripts/metadata.js'
 
+function sitemapUrls(read) {
+  const xml = read('sitemap.xml')
+  assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'))
+  return Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]).sort()
+}
+
+function structuredData(html) {
+  return JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+}
+
 test('invalid dates, unsafe slugs and private markup are rejected', () => {
   for (const slug of ['../other', 'a/b', 'Title', '']) assert.throws(() => validateSlug(slug))
   const post = { title: 'A post', date: '2026-02-30' }
@@ -44,6 +54,8 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   build()
   assert.doesNotMatch(read('index.html'), /Private draft|class="recent"|noindex/)
   assert.doesNotMatch(read('feed.xml'), /<item>/)
+  assert.deepEqual(sitemapUrls(read), ['https://tyler.dev/', 'https://tyler.dev/writing/'])
+  assert.equal(read('robots.txt').trim(), 'User-agent: *\nAllow: /\n\nSitemap: https://tyler.dev/sitemap.xml')
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
   assert.equal(read('CNAME').trim(), 'tyler.dev')
   assert.ok(read('index.html').includes('ProfilePage'))
@@ -62,6 +74,9 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   writeFileSync(join(cwd, 'posts/hidden.md'), '---\nstatus: draft\ntitle: Secret\n---\nHidden')
   build()
   const first = read('writing/first/index.html')
+  assert.equal(structuredData(first).headline, 'A & B')
+  assert.deepEqual(sitemapUrls(read), ['/', '/writing/', '/writing/first/', '/writing/post-2/',
+    '/writing/post-3/', '/writing/post-4/'].map(path => 'https://tyler.dev' + path))
   assert.deepEqual(homeCard, card(''))
   assert.notDeepEqual(homeCard, card('writing/first/'))
   assert.notDeepEqual(card('writing/post-2/'), card('writing/post-3/'))
@@ -79,6 +94,7 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   for (const html of [first, archive, read('feed.xml')]) assert.doesNotMatch(html, /Secret|Private draft|noindex/)
   writeFileSync(join(cwd, 'posts/first.md'), note + 'Withdrawn')
   build()
+  assert.doesNotMatch(read('sitemap.xml'), /first/)
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
 })
 
@@ -101,6 +117,21 @@ test('series overview lists published parts in sequence with distinct article UR
   const read = path => readFileSync(join(cwd, '_site', path), 'utf8')
   const overview = read(base + 'index.html')
   const first = read(url + 'index.html')
+  assert.deepEqual(sitemapUrls(read), ['/', '/writing/', base, url, base + 'second/']
+    .map(path => 'https://tyler.dev' + path))
+  assert.doesNotMatch(overview, /BlogPosting/)
+  const person = structuredData(read('index.html')).mainEntity
+  const canonical = 'https://tyler.dev' + url
+  assert.deepEqual(structuredData(first), {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: 'More than counting tokens',
+    author: { '@type': 'Person', '@id': person['@id'], name: person.name, url: person.url },
+    datePublished: '2026-12-24',
+    url: canonical,
+    mainEntityOfPage: canonical,
+    image: canonical + 'og-image.png'
+  })
   assert.ok(overview.includes('href="' + url + '"'))
   assert.ok(overview.indexOf(url) < overview.indexOf(base + 'second/'))
   assert.ok(first.includes('class="series" href="' + base + '"'))
