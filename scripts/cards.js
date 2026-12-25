@@ -45,7 +45,7 @@ function homepage(logo) {
 }
 
 function article(logo, post) {
-  const { size, lines } = fit(post.title, 1030, 100, 48, 3)
+  const { size, lines } = fit(post.title, 1030, post.parts ? 86 : 100, 48, 3)
   const title = lines.map((line, i) => {
     const y = 310 + size * (.34 + (i - (lines.length - 1) / 2) * 1.15)
     return `<text x="78" y="${y}" font-size="${size}" letter-spacing="-2">${escape(line)}</text>`

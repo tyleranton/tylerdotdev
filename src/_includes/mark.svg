@@ -1,27 +1,16 @@
       <svg xmlns="http://www.w3.org/2000/svg" class="mark" viewBox="-79 -68 158 136" stroke="#9fdca5" fill="none" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-        <path stroke="#acbfac" stroke-dasharray="2 4" d="M-51 -26v52M51 -26v52M0 -54V54"/>
         <g class="bottom" transform="translate(0 26)" stroke="#acbfac">
-          <path d="M-51 0L0 -26 51 0 0 26Z" fill="#050606" fill-opacity=".82"/>
-          <path d="M-51 0v6L0 32 51 6V0M0 26v6"/>
-          <path stroke-width="1.35" d="M-42 5v4M42 5v4"/>
-          <path stroke-width="1.35" d="M-35 8.5v4M35 8.5v4"/>
-          <path stroke-width="1.35" d="M-28 12v4M28 12v4"/>
-          <path stroke-width="1.35" d="M-21 15.5v4M21 15.5v4"/>
-          <path stroke-width="1.35" d="M-14 19v4M14 19v4"/>
+          <path d="M-51 0L0 -26 51 0v6L0 32 -51 6Z" fill="#050606" fill-opacity=".82"/>
+          <path d="M-51 0L0 26 51 0M0 26v6"/>
         </g>
         <g transform="translate(0 0)" stroke="#d6a33a">
-          <path d="M-51 0L0 -26 51 0 0 26Z" fill="#050606" fill-opacity=".82"/>
-          <path d="M-51 0v6L0 32 51 6V0M0 26v6"/>
-          <path stroke-width="1.35" d="M-42 5v4M42 5v4"/>
-          <path stroke-width="1.35" d="M-35 8.5v4M35 8.5v4"/>
-          <path stroke-width="1.35" d="M-28 12v4M28 12v4"/>
-          <path stroke-width="1.35" d="M-21 15.5v4M21 15.5v4"/>
-          <path stroke-width="1.35" d="M-14 19v4M14 19v4"/>
+          <path d="M-51 0L0 -26 51 0v6L0 32 -51 6Z" fill="#050606" fill-opacity=".82"/>
+          <path d="M-51 0L0 26 51 0M0 26v6"/>
         </g>
         <g class="top">
           <g transform="translate(0 -26)" stroke="#9fdca5">
-            <path d="M-51 0L0 -26 51 0 0 26Z" fill="#050606" fill-opacity=".82"/>
-            <path d="M-51 0v6L0 32 51 6V0M0 26v6"/>
+            <path d="M-51 0L0 -26 51 0v6L0 32 -51 6Z" fill="#050606" fill-opacity=".82"/>
+            <path d="M-51 0L0 26 51 0M0 26v6"/>
           </g>
           <g transform="matrix(1 .51 -1 .51 0 -26)" stroke-width="2" stroke="#eee4c8">
             <path class="idle" d="M-13 -8l10 8 -10 8M1 8h13"/>
