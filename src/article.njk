@@ -1,0 +1,24 @@
+---
+layout: base.njk
+section: post
+pagination:
+  data: posts
+  size: 1
+  alias: post
+permalink: "{{ post.url }}"
+---
+<article>
+  {% if post.series %}
+  <div class="byline"><span class="series">{{ post.series | escape }}</span><span class="part">Part {{ post.part }}</span></div>
+  {% endif %}
+  <h1>{{ post.title | escape }}</h1>
+  <div class="metadata"><span class="author">Tyler Anton</span>{% include "date.njk" %}<span class="duration">{{ post.minutes }} min read</span></div>
+  {{ post.html | safe }}
+</article>
+{% if post.previous or post.next %}
+<div class="series-links">
+  {% if post.previous %}<a rel="prev" href="{{ post.previous }}">← Previous part</a>{% endif %}
+  {% if post.next %}<a rel="next" href="{{ post.next }}">Next part →</a>{% endif %}
+</div>
+{% endif %}
+<nav class="article-nav" aria-label="Article navigation"><a class="back" href="/writing/"><span aria-hidden="true">←</span> <span class="link-label">All writing</span></a><a class="back" href="#top"><span class="link-label">Back to top</span> <span aria-hidden="true">↑</span></a></nav>

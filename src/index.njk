@@ -1,0 +1,31 @@
+---
+layout: base.njk
+section: home
+title: Tyler Anton — tyler.dev
+description: Tyler Anton is a developer based in Los Angeles building AI products at Hilton. His interests include developer tooling and system design.
+---
+    <header>
+      {% include "mark.svg" %}
+      <div>
+        <h1>tyler<span class="dot">.</span>dev</h1>
+        <p>Tyler Anton</p>
+      </div>
+    </header>
+
+    <section aria-labelledby="about">
+      <h2 id="about"><span aria-hidden="true">#</span> about/</h2>
+      <p>I’m a developer based in Los Angeles, currently building AI products at Hilton. I’m particularly interested in developer tooling, system design, and how AI is changing the way we build software.</p>
+      <p>Outside of work, I tend to go down rabbit holes learning about things that interest me. Sometimes that turns into a side project, and sometimes it turns into something worth writing about.</p>
+    </section>
+
+    {% if posts.length %}
+    <section class="recent" aria-labelledby="writing">
+      <h2 id="writing"><span aria-hidden="true">#</span> writing/ <a href="/writing/"><span class="link-label">All writing</span> <span aria-hidden="true">→</span></a></h2>
+      {% for post in posts | latest %}
+      <a class="latest" href="{{ post.url }}">
+        <span class="latest-title">{{ post.title | escape }}</span>
+        {% include "date.njk" %}
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}

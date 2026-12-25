@@ -1,0 +1,20 @@
+---
+layout: base.njk
+section: archive
+title: Writing — Tyler Anton
+description: Writing by Tyler Anton on AI, developer tooling and systems engineering.
+---
+<h1 class="directory"><span aria-hidden="true">#</span> writing/</h1>
+<ol class="entries">
+  {% for post in posts %}
+  <li>
+    <a class="entry" href="{{ post.url }}">
+      <span class="entry-title">{{ post.title | escape }}</span>
+      <span class="metadata">{% include "date.njk" %}<span class="duration">{{ post.minutes }} min read</span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </li>
+  {% else %}
+  <li>No posts yet.</li>
+  {% endfor %}
+</ol>

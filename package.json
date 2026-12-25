@@ -1,0 +1,25 @@
+{
+  "name": "tylerdotdev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "eleventy",
+    "preview": "node scripts/article.js preview",
+    "export": "node scripts/article.js export",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.2.0",
+    "@11ty/eleventy-dev-server": "2.1.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "markdown-it": "^15.2.1",
+    "markdown-it-anchor": "^10.1.0",
+    "mermaid": "^13.0.0",
+    "wawoff2": "^2.0.1",
+    "yaml": "^2.9.1"
+  }
+}

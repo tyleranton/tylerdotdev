@@ -1,0 +1,45 @@
+# tyler.dev
+
+Eleventy generates static HTML from Nunjucks layouts and Markdown. The build uses Node 24 and npm. It reads no Obsidian vault or external content.
+
+## Run locally
+
+```sh
+nix develop
+npm ci --ignore-scripts
+npm run dev
+```
+
+With Node 24 and npm already installed, skip the first command. Open http://127.0.0.1:8080/ (override with `PORT`). The development server watches the site and serves `_preview/` on loopback. It marks preview pages noindex. An empty site hides the homepage writing section.
+
+## Preview a post
+
+Keep private notes and outlines apart from the article. In another terminal with the project toolchain, import one Markdown file with YAML front matter containing `type: article`. The title defaults to its filename. Choose a stable lowercase slug independent of the title.
+
+```sh
+npm run preview -- "/path/to/Article title.md" --slug example-post
+```
+
+Open `/writing/example-post/`. Repeat after editing the source. The command refreshes a Git-ignored copy in `drafts/`. It does not edit the source or sync the whole vault. Supply `--series "Series name" --part 1` together for a series. Optional `--description` sets a summary for sharing and RSS. These fields and the slug may also live in the source front matter.
+
+Use ordinary Markdown links. Resolve private wikilinks and comments first. Use fenced `mermaid` blocks for build-time SVG diagrams. Include Mermaid accessibility titles and descriptions where appropriate. No Mermaid code is shipped to readers.
+
+## Prepare a release
+
+```sh
+npm run export -- "/path/to/Article title.md" --slug example-post --date 2026-01-01
+npm test
+npm run build
+```
+
+Use the intended publication date and the same series and summary flags as the preview. Export creates `posts/example-post.md` with public metadata and the full body. It refuses to overwrite a public file. Edit that file directly for subsequent changes. A published file takes precedence over any local preview with the same slug.
+
+Only put public material in `posts/`. Files there are part of Git history. Production includes entries marked `status: published` with an ISO date. Dates control ordering, not scheduling. Inspect the diff and the built `_site/` before publishing. Neither command commits, pushes, or changes the source note.
+
+## Link previews
+
+Eleventy renders 1200 × 630 PNGs during each build using the local JetBrains Mono fonts and the shared SVG logo. The homepage and archive use `/og-image.png`. Each post gets its own `og-image.png` under its permalink. Edit `scripts/cards.js` for layout changes. Restart the dev server after changing build scripts.
+
+## Deployment
+
+Before switching away from the old root HTML site, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and verify the custom domain is `tyler.dev`. The Pages workflow tests and builds on main, then deploys only `_site/`. The repository root is no longer a deployable site. Verify the live article and feed before recording the publication date and URL in Obsidian.

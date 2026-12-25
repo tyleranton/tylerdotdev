@@ -1,0 +1,21 @@
+---
+permalink: /feed.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>tyler.dev</title>
+    <link>{{ origin }}/writing/</link>
+    <atom:link href="{{ origin }}/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Writing by Tyler Anton</description>
+    {% for post in posts | publishedOnly %}
+    <item>
+      <title>{{ post.title | escape }}</title>
+      <link>{{ origin }}{{ post.url }}</link>
+      <guid>{{ origin }}{{ post.url }}</guid>
+      <pubDate>{{ post.date | utc }}</pubDate>
+      <description>{{ post.description | escape }}</description>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>
