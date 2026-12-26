@@ -38,6 +38,7 @@ a.series { color: var(--phosphor); }
 .status { color: var(--gold); }
 .byline, .metadata { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; }
 :is(.metadata,.byline) > * + *::before { content: "/"; margin-right: .8rem; color: var(--marker); }
+article :is(.metadata,.byline) > * + *::before { color: var(--gold); }
 .mast { border-bottom: 1px dashed var(--rule); padding-bottom: 1.25rem; }
 .signature { gap: .75rem; letter-spacing: -.025em; font-size: 1.06rem; color: var(--ink); }
 .signature, .back { min-height: 44px; display: inline-flex; align-items: center; }
