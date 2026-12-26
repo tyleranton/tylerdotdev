@@ -19,6 +19,7 @@
     "markdown-it": "^15.2.1",
     "markdown-it-anchor": "^10.1.0",
     "mermaid": "^13.0.0",
+    "playwright-core": "1.61.1",
     "wawoff2": "^2.0.1",
     "yaml": "^2.9.1"
   }
