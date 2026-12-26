@@ -67,7 +67,9 @@ function homepage(logo) {
       </g>`)
     }
   }
-  return `<g stroke="#91cba6" stroke-width="1.9" stroke-linejoin="round" fill="#050606">
+  // Match the banner's stroke proportions only on the large card logo.
+  return `<style>.mark { stroke-width: 1.118 } .idle { stroke-width: 1.209 }</style>
+    <g stroke="#91cba6" stroke-width="1.9" stroke-linejoin="round" fill="#050606">
       ${tiles.join('')}
     </g>
     <defs>${edgeFade('x', 100, 0, 23)}${edgeFade('y', 0, 100, 35)}</defs>
