@@ -40,7 +40,9 @@ Only put public material in `posts/`. Files there are part of Git history. Produ
 
 ## Link previews
 
-Eleventy renders 1200 × 630 PNGs during each build using the local JetBrains Mono fonts and the shared SVG logo. The homepage and archive use `/og-image.png`. Each post gets its own `og-image.png` under its permalink. Edit `scripts/cards.js` for layout changes. Restart the dev server after changing build scripts.
+Eleventy renders 1200 × 630 PNGs using the local JetBrains Mono fonts and shared SVG logo. The homepage and archive share `/og-image.<hash>.png`. Posts and series have their own cards under their permalinks. The hash is the first 16 hexadecimal characters of the PNG’s SHA-256 digest, so unchanged images keep the same URL. The URLs you share stay the same.
+
+Edit `scripts/cards.js` for layout changes. Restart the dev server after changing build scripts.
 
 ## Deployment
 

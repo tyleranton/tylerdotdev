@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -14,6 +15,20 @@ function sitemapUrls(read) {
 
 function structuredData(html) {
   return JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+}
+
+function card(cwd, page) {
+  const folder = page === '/writing/' ? '/' : page
+  const html = readFileSync(join(cwd, '_site', page, 'index.html'), 'utf8')
+  const url = html.match(/property="og:image" content="([^"]+)"/)[1]
+  assert.ok(html.includes('name="twitter:image" content="' + url + '"'))
+  const png = readFileSync(join(cwd, '_site', new URL(url).pathname))
+  const hash = createHash('sha256').update(png).digest('hex').slice(0, 16)
+  assert.equal(url, 'https://tyler.dev' + folder + 'og-image.' + hash + '.png')
+  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+  return url
 }
 
 test('invalid dates, unsafe slugs and private markup are rejected', () => {
@@ -35,17 +50,6 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   const run = (...args) => execFileSync(process.execPath, args, { cwd, stdio: 'pipe' })
   const build = () => run('node_modules/@11ty/eleventy/cmd.cjs')
   const read = file => readFileSync(join(cwd, '_site', file), 'utf8')
-  function card(folder) {
-    const html = read(folder + 'index.html')
-    const url = 'https://tyler.dev/' + folder + 'og-image.png'
-    assert.ok(html.includes('property="og:image" content="' + url + '"'))
-    assert.ok(html.includes('name="twitter:image" content="' + url + '"'))
-    const png = readFileSync(join(cwd, '_site', folder, 'og-image.png'))
-    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
-    assert.equal(png.readUInt32BE(16), 1200)
-    assert.equal(png.readUInt32BE(20), 630)
-    return png
-  }
   const article = (action, ...args) => run('scripts/article.js', action, 'A & B.md', '--slug', 'first',
     '--series', 'Testing', '--part', '1', ...args)
   const note = '---\ntype: article\nstatus: draft\nprivate: never-import\n---\n'
@@ -59,7 +63,8 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
   assert.equal(read('CNAME').trim(), 'tyler.dev')
   assert.ok(read('index.html').includes('ProfilePage'))
-  const homeCard = card('')
+  const homeCard = card(cwd, '/')
+  assert.equal(card(cwd, '/writing/'), homeCard)
 
   writeFileSync(join(cwd, 'A & B.md'), note + 'First paragraph.\n\n### Why?\n\n' +
     '```mermaid\nflowchart LR\nA[Client] <--> B[API]\n```')
@@ -77,9 +82,11 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   assert.equal(structuredData(first).headline, 'A & B')
   assert.deepEqual(sitemapUrls(read), ['/', '/writing/', '/writing/first/', '/writing/post-2/',
     '/writing/post-3/', '/writing/post-4/'].map(path => 'https://tyler.dev' + path))
-  assert.deepEqual(homeCard, card(''))
-  assert.notDeepEqual(homeCard, card('writing/first/'))
-  assert.notDeepEqual(card('writing/post-2/'), card('writing/post-3/'))
+  assert.equal(homeCard, card(cwd, '/'))
+  assert.equal(structuredData(first).image, card(cwd, '/writing/first/'))
+  const secondCard = card(cwd, '/writing/post-2/')
+  const thirdCard = card(cwd, '/writing/post-3/')
+  assert.notEqual(secondCard.split('/').pop(), thirdCard.split('/').pop())
   assert.match(first, /twitter:image:alt" content="A &amp; B/)
   assert.match(first, /<h1>A &amp; B<\/h1>/)
   assert.match(first, /<h2 id="why"/)
@@ -93,9 +100,22 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   assert.match(read('feed.xml'), /<title>A &amp; B<\/title>/)
   for (const html of [first, archive, read('feed.xml')]) assert.doesNotMatch(html, /Secret|Private draft|noindex/)
   writeFileSync(join(cwd, 'posts/first.md'), note + 'Withdrawn')
+  const second = join(cwd, 'posts/post-2.md')
+  writeFileSync(second, readFileSync(second, 'utf8').replace('Post 2', 'Updated title'))
   build()
+  assert.notEqual(card(cwd, '/writing/post-2/'), secondCard)
+  assert.ok(!existsSync(join(cwd, '_site', new URL(secondCard).pathname)))
+  assert.equal(card(cwd, '/writing/post-3/'), thirdCard)
   assert.doesNotMatch(read('sitemap.xml'), /first/)
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
+
+  const mark = join(cwd, 'src/_includes/mark.svg')
+  writeFileSync(mark, readFileSync(mark, 'utf8').replaceAll('#9fdca5', '#ffffff'))
+  build()
+  const updatedHome = card(cwd, '/')
+  assert.notEqual(updatedHome, homeCard)
+  assert.equal(card(cwd, '/writing/'), updatedHome)
+  assert.ok(!existsSync(join(cwd, '_site', new URL(homeCard).pathname)))
 })
 
 test('series overview lists published parts in sequence with distinct article URLs', t => {
@@ -130,17 +150,16 @@ test('series overview lists published parts in sequence with distinct article UR
     datePublished: '2026-12-24',
     url: canonical,
     mainEntityOfPage: canonical,
-    image: canonical + 'og-image.png'
+    image: card(cwd, url)
   })
   assert.ok(overview.includes('href="' + url + '"'))
   assert.ok(overview.indexOf(url) < overview.indexOf(base + 'second/'))
   assert.ok(first.includes('class="series" href="' + base + '"'))
   assert.ok(first.includes('rel="next" href="' + base + 'second/"'))
-  for (const path of [base, url]) {
+  for (const path of [base, url, base + 'second/']) {
     const html = read(path + 'index.html')
     assert.ok(html.includes('rel="canonical" href="https://tyler.dev' + path + '"'))
-    assert.ok(html.includes('property="og:image" content="https://tyler.dev' + path + 'og-image.png"'))
-    assert.ok(existsSync(join(cwd, '_site', path, 'og-image.png')))
+    card(cwd, path)
   }
   assert.ok(read('feed.xml').includes('<link>https://tyler.dev' + url + '</link>'))
   assert.ok(read('feed.xml').includes('<guid isPermaLink="false">https://tyler.dev' + base + '</guid>'))

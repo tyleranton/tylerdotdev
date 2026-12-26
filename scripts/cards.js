@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -100,6 +101,7 @@ function article(logo, post) {
 }
 
 export async function writeCards(output, posts) {
+  const paths = new Map()
   const dir = await mkdtemp(join(tmpdir(), 'tyler-cards-'))
   try {
     // resvg reads font files by path. Use the site's own faces on every host.
@@ -121,10 +123,16 @@ export async function writeCards(output, posts) {
         ${post ? article(logo, post) : homepage(logo)}
       </svg>`
       const renderer = new Resvg(svg, { font: { loadSystemFonts: false, fontFiles } })
-      const folder = join(output, post?.url || '/')
+      const png = renderer.render().asPng()
+      const hash = createHash('sha256').update(png).digest('hex').slice(0, 16)
+      const filename = `og-image.${hash}.png`
+      const url = post?.url || '/'
+      const folder = join(output, url)
       await mkdir(folder, { recursive: true })
-      await writeFile(join(folder, 'og-image.png'), renderer.render().asPng())
+      await writeFile(join(folder, filename), png)
+      paths.set(url, url + filename)
     }
+    return paths
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

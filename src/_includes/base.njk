@@ -15,7 +15,7 @@
   <meta property="og:description" content="{{ summary | escape }}">
   <meta property="og:type" content="{{ 'article' if post else 'website' }}">
   <meta property="og:url" content="{{ origin }}{{ page.url }}">
-  {% set image = origin + (subject.url if subject else "/") + "og-image.png" %}
+  {% set image = origin + ((subject.url if subject else "/") | cardPath) %}
   {% set alt = (subject.title + " — Tyler Anton, tyler.dev") if subject else "tyler.dev — Tyler Anton" %}
   <meta property="og:image" content="{{ image }}">
   <meta property="og:image:type" content="image/png">

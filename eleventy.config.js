@@ -1,6 +1,6 @@
 import { seriesPages } from './scripts/series.js'
 import { writeCards } from './scripts/cards.js'
-import { rm } from 'node:fs/promises'
+import { readdir, rm } from 'node:fs/promises'
 import { loadPosts } from './scripts/posts.js'
 
 export default function (config) {
@@ -8,6 +8,11 @@ export default function (config) {
   config.addGlobalData('preview', preview)
   let posts
   let series
+  let cards
+  config.addFilter('cardPath', url => {
+    if (!cards.has(url)) throw new Error('Missing embed card for ' + url)
+    return cards.get(url)
+  })
   config.addGlobalData('posts', () => posts)
   config.addGlobalData('seriesPages', () => series)
   config.addWatchTarget("src/_includes/mark.svg")
@@ -51,7 +56,16 @@ export default function (config) {
     if (['_site', '_preview'].includes(dir.output)) {
       await rm(dir.output + '/writing', { recursive: true, force: true })
     }
+    cards = await writeCards(dir.output, [...posts, ...series])
   })
-  config.on('eleventy.after', ({ dir }) => writeCards(dir.output, [...posts, ...series]))
+  config.on('eleventy.after', async ({ dir }) => {
+    // The writing tree is rebuilt above, but the shared homepage card lives at the root.
+    if (!['_site', '_preview'].includes(dir.output)) return
+    for (const name of await readdir(dir.output)) {
+      if (/^og-image(?:\.[a-f0-9]{16})?\.png$/.test(name) && '/' + name !== cards.get('/')) {
+        await rm(dir.output + '/' + name)
+      }
+    }
+  })
   return { dir: { input: 'src', output: preview ? '_preview' : '_site' }, templateFormats: ['njk'] }
 }
