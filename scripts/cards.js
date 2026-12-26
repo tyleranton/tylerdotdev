@@ -38,10 +38,43 @@ function fit(text, width, maxSize, minSize, maxLines) {
   }
 }
 
+function edgeFade(id, x2, y2, extent) {
+  return `<linearGradient id="${id}" x2="${x2}%" y2="${y2}%">
+    <stop stop-color="#050606"/>
+    <stop offset="${extent / 2}%" stop-color="#050606" stop-opacity=".57"/>
+    <stop offset="${extent}%" stop-color="#050606" stop-opacity="0"/>
+    <stop offset="${100 - extent}%" stop-color="#050606" stop-opacity="0"/>
+    <stop offset="${100 - extent / 2}%" stop-color="#050606" stop-opacity=".57"/>
+    <stop offset="100%" stop-color="#050606"/>
+  </linearGradient>`
+}
+
 function homepage(logo) {
-  return `${logo(222, 311, 2)}
-    ${wordmark(394, 333, 132)}
-    <text x="400" y="417" font-size="36" letter-spacing="7" fill="${ash}">TYLER ANTON</text>`
+  // The bottom frame of the 2× mark occupies the missing tile at (0, 0).
+  // Preserve the banner’s 23px gap when scaling the stack from 2.46× to 2×.
+  const pitch = 102 + 23 * 2 / 2.46
+  const tiles = []
+  for (let row = -7; row <= 6; row++) {
+    for (let col = -3; col <= 10; col++) {
+      if ((row + col) % 2 || (row === 0 && col === 0)) continue
+      const x = 222 + col * pitch
+      const y = 363 + row * pitch * 26 / 51
+      const distance = Math.hypot((x - 462) / 915, (y - 330) / 423)
+      const opacity = .275 * Math.max(0, 1 - distance ** 1.6)
+      tiles.push(`<g transform="translate(${x} ${y})" stroke-opacity="${opacity}">
+        <path d="M-102 0v12l102 52 102 -52V0Z M0 52v12"/>
+        <path d="M-102 0L0 -52 102 0 0 52Z"/>
+      </g>`)
+    }
+  }
+  return `<g stroke="#91cba6" stroke-width="1.9" stroke-linejoin="round" fill="#050606">
+      ${tiles.join('')}
+    </g>
+    <defs>${edgeFade('x', 100, 0, 23)}${edgeFade('y', 0, 100, 35)}</defs>
+    <rect width="1200" height="630" fill="url(#x)"/>
+    <rect width="1200" height="630" fill="url(#y)"/>
+    ${logo(222, 311, 2)}
+    ${wordmark(394, 350, 132)}`
 }
 
 function article(logo, post) {
