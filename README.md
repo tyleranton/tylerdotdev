@@ -2,6 +2,10 @@
 
 Eleventy generates static HTML from Nunjucks layouts and Markdown. The build uses Node 24 and npm. It reads no Obsidian vault or external content.
 
+## Theme
+
+Phosphene generates `src/phosphene.css` for the browser and `scripts/phosphene.json` for Eleventy, SVGs, diagrams and cards. Keep both files with the website. Update them together with `phosphene sync website` from the design system project after building and checking it. Restart the dev server after syncing so imported JSON is refreshed. Layout and artwork geometry stay here. The logo and card artwork use site-specific colors in `scripts/brand.js`.
+
 ## Run locally
 
 ```sh

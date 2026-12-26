@@ -1,0 +1,18 @@
+:root {
+  --ph-website-background: #050606;
+  --ph-website-heading: #eee4c8;
+  --ph-website-body: #d7cfb0;
+  --ph-website-metadata: #9aa39e;
+  --ph-website-link: #9fdca5;
+  --ph-website-focus: #d6a33a;
+  --ph-website-leading: 1.75;
+  --ph-website-article-leading: 1.7;
+  --ph-website-rule: #303a37;
+  --ph-website-gold: #d6a33a;
+  --ph-website-marker: #6f9b72;
+  --ph-website-code-background: #0c0f0e;
+  --ph-website-label-size: 0.875rem;
+  --ph-website-body-size: 1rem;
+  --ph-website-heading-size: 1.25rem;
+  --ph-website-selection: #6f9b7252;
+}

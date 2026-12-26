@@ -13,25 +13,25 @@
 
 :root {
   color-scheme: dark;
-  --label: .875rem;
-  --body: 1rem;
-  --heading: 1.25rem;
+  --label: var(--ph-website-label-size);
+  --body: var(--ph-website-body-size);
+  --heading: var(--ph-website-heading-size);
   --name: clamp(1.5rem, 8.3vw, 3rem);
-  --ink: #eee4c8;
-  --dim: #9aa39e;
-  --rule: #303a37;
-  --gold: #d6a33a;
-  --phosphor: #9fdca5;
-  --marker: #6f9b72;
+  --ink: var(--ph-website-heading);
+  --dim: var(--ph-website-metadata);
+  --rule: var(--ph-website-rule);
+  --gold: var(--ph-website-gold);
+  --phosphor: var(--ph-website-link);
+  --marker: var(--ph-website-marker);
 }
 body {
   margin: 0;
   min-height: 100svh;
   display: grid;
   place-items: center;
-  background: #050606;
+  background: var(--ph-website-background);
   color: var(--ink);
-  font: 400 1rem/1.75 "JetBrains Mono", "Liberation Mono", monospace;
+  font: 400 var(--body)/var(--ph-website-leading) "JetBrains Mono", "Liberation Mono", monospace;
 }
 main {
   width: min(86vw, 41.25rem);
@@ -84,12 +84,12 @@ h2::after {
 section p {
   font-size: var(--body);
   line-height: 1.625;
-  color: #d7cfb0;
+  color: var(--ph-website-body);
   text-wrap: pretty;
 }
 section p + p { margin-top: 1em; }
 a { text-decoration: none; }
-a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--ph-website-focus); outline-offset: 2px; }
 
 /* Prefer the keyboard target when the pointer rests over a second link. */
 .pen, .github, .x-profile, .email { display: none; }

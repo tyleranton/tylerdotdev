@@ -1,3 +1,4 @@
+import phosphene from './brand.js'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -5,10 +6,10 @@ import { join } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import woff2 from 'wawoff2'
 
-const paper = '#eee4c8'
-const gold = '#d6a33a'
-const ash = '#9aa39e'
-const green = '#9fdca5'
+const paper = phosphene.heading
+const gold = phosphene.gold
+const ash = phosphene.metadata
+const green = phosphene.link
 
 function escape(text) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -41,12 +42,12 @@ function fit(text, width, maxSize, minSize, maxLines) {
 
 function edgeFade(id, x2, y2, extent) {
   return `<linearGradient id="${id}" x2="${x2}%" y2="${y2}%">
-    <stop stop-color="#050606"/>
-    <stop offset="${extent / 2}%" stop-color="#050606" stop-opacity=".57"/>
-    <stop offset="${extent}%" stop-color="#050606" stop-opacity="0"/>
-    <stop offset="${100 - extent}%" stop-color="#050606" stop-opacity="0"/>
-    <stop offset="${100 - extent / 2}%" stop-color="#050606" stop-opacity=".57"/>
-    <stop offset="100%" stop-color="#050606"/>
+    <stop stop-color="${phosphene.background}"/>
+    <stop offset="${extent / 2}%" stop-color="${phosphene.background}" stop-opacity=".57"/>
+    <stop offset="${extent}%" stop-color="${phosphene.background}" stop-opacity="0"/>
+    <stop offset="${100 - extent}%" stop-color="${phosphene.background}" stop-opacity="0"/>
+    <stop offset="${100 - extent / 2}%" stop-color="${phosphene.background}" stop-opacity=".57"/>
+    <stop offset="100%" stop-color="${phosphene.background}"/>
   </linearGradient>`
 }
 
@@ -70,7 +71,7 @@ function homepage(logo) {
   }
   // Match the banner's stroke proportions only on the large card logo.
   return `<style>.mark { stroke-width: 1.118 } .idle { stroke-width: 1.209 }</style>
-    <g stroke="#91cba6" stroke-width="1.9" stroke-linejoin="round" fill="#050606">
+    <g stroke="${phosphene.cardGrid}" stroke-width="1.9" stroke-linejoin="round" fill="${phosphene.background}">
       ${tiles.join('')}
     </g>
     <defs>${edgeFade('x', 100, 0, 23)}${edgeFade('y', 0, 100, 35)}</defs>
@@ -94,9 +95,9 @@ function article(logo, post) {
     ${wordmark(180, 116, 50)}
     <text x="1118" y="112" text-anchor="end" font-size="30" letter-spacing="4" fill="${ash}">TYLER ANTON</text>
     ${title}
-    <path d="M82 478H1118" stroke="#303a37" stroke-width="2"/>
+    <path d="M82 478H1118" stroke="${phosphene.rule}" stroke-width="2"/>
     <text x="82" y="555" font-size="30" letter-spacing="1" fill="${gold}">${label}</text>
-    <text x="${x-50}" y="555" font-size="30" fill="#6f9b72">/</text>
+    <text x="${x-50}" y="555" font-size="30" fill="${phosphene.marker}">/</text>
     <text x="${x}" y="555" font-size="${footer.size}" fill="${green}">${escape(footer.lines[0])}</text>`
 }
 
@@ -112,14 +113,18 @@ export async function writeCards(output, posts) {
       await writeFile(file, await woff2.decompress(bytes))
       fontFiles.push(file)
     }
-    const mark = await readFile('src/_includes/mark.svg', 'utf8')
+    const mark = (await readFile('src/_includes/mark.svg', 'utf8'))
+      .replace(/\{\{ phosphene\.(\w+) \}\}/g, (_, role) => {
+        if (!Object.hasOwn(phosphene, role)) throw new Error('Unknown logo color ' + role)
+        return phosphene[role]
+      })
     function logo(x, y, scale) {
       return mark.replace('<svg ', `<svg x="${x - 79 * scale}" y="${y - 68 * scale}" width="${158 * scale}" height="${136 * scale}" `)
     }
     for (const post of [null, ...posts]) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="JetBrains Mono" fill="${paper}">
         <style>.pen,.github,.x-profile,.email { display:none }</style>
-        <rect width="1200" height="630" fill="#050606"/>
+        <rect width="1200" height="630" fill="${phosphene.background}"/>
         ${post ? article(logo, post) : homepage(logo)}
       </svg>`
       const renderer = new Resvg(svg, { font: { loadSystemFonts: false, fontFiles } })

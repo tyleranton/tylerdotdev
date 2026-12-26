@@ -1,5 +1,5 @@
-:root { --paper: #d7cfb0; --mono: "JetBrains Mono", monospace; }
-::selection { background: #6f9b7252; color: var(--ink); }
+:root { --paper: var(--ph-website-body); --mono: "JetBrains Mono", monospace; }
+::selection { background: var(--ph-website-selection); color: var(--ink); }
 a { display: inline; font: inherit; text-transform: none; letter-spacing: inherit; min-height: 0; color: var(--phosphor); }
 a span { font: inherit; color: inherit; }
 a:is(:hover,:focus-visible) {
@@ -54,7 +54,7 @@ html:has(.archive, .post) { scrollbar-gutter: stable; }
 .entry { display: grid; width: 100%; grid-template-columns: 1fr auto; gap: .45rem 1rem; padding: 1.15rem 0; line-height: 1.55; }
 .entry-title { font-size: 1.08rem; }
 .arrow { grid-area: 1 / 2; }
-article { font: 400 1rem/1.7 var(--mono); color: var(--paper); }
+article { font: 400 var(--body)/var(--ph-website-article-leading) var(--mono); color: var(--paper); }
 .series-title, article h1 { font: 400 clamp(1.62rem,5vw,2.3rem)/1.24 var(--mono); letter-spacing: -.045em; color: var(--ink); margin-block: .35em .45em; text-wrap: balance; }
 article .metadata { margin-bottom: 2.25rem; }
 article h2 { font: 400 clamp(1.2rem,3vw,1.43rem)/1.4 var(--mono); letter-spacing: -.035em; margin-block: 2em .55em; scroll-margin-top: 2rem; align-items: baseline; text-wrap: pretty; }
@@ -68,7 +68,7 @@ article p a { text-decoration: underline; text-underline-offset: .18em; }
 .article-nav { margin-top: 3rem; border-top: 1px dashed var(--rule); padding-top: 1.25rem; }
 .architecture {
   margin: 2.2rem 0;
-  --mermaid-mainBkg: #050606;
+  --mermaid-mainBkg: var(--ph-website-background);
   --mermaid-nodeTextColor: var(--ink);
   --mermaid-nodeBorder: var(--marker);
   --mermaid-lineColor: var(--gold);
@@ -101,7 +101,7 @@ article p a { text-decoration: underline; text-underline-offset: .18em; }
 time { font: 400 .8125rem/1.6 var(--mono); color: var(--dim); white-space: nowrap; }
 .series-links { display: flex; justify-content: space-between; margin-top: 2rem; }
 .series-links [rel="next"] { margin-left: auto; }
-article pre { overflow: auto; padding: 1rem; background: #0c0f0e; }
+article pre { overflow: auto; padding: 1rem; background: var(--ph-website-code-background); }
 article code { font-family: var(--mono); }
 article img { max-width: 100%; height: auto; }
 article ol li { display: list-item; min-height: 0; }

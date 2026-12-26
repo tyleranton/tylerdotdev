@@ -1,0 +1,17 @@
+{
+  "background": "#050606",
+  "heading": "#eee4c8",
+  "body": "#d7cfb0",
+  "metadata": "#9aa39e",
+  "link": "#9fdca5",
+  "focus": "#d6a33a",
+  "leading": 1.75,
+  "articleLeading": 1.7,
+  "rule": "#303a37",
+  "gold": "#d6a33a",
+  "marker": "#6f9b72",
+  "codeBackground": "#0c0f0e",
+  "labelSize": "0.875rem",
+  "bodySize": "1rem",
+  "headingSize": "1.25rem"
+}

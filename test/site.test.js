@@ -110,7 +110,7 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
 
   const mark = join(cwd, 'src/_includes/mark.svg')
-  writeFileSync(mark, readFileSync(mark, 'utf8').replaceAll('#9fdca5', '#ffffff'))
+  writeFileSync(mark, readFileSync(mark, 'utf8').replaceAll('{{ phosphene.link }}', '#ffffff'))
   build()
   const updatedHome = card(cwd, '/')
   assert.notEqual(updatedHome, homeCard)

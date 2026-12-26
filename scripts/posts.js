@@ -1,3 +1,4 @@
+import phosphene from './phosphene.json' with { type: 'json' }
 import { seriesList } from './series.js'
 import { readdir, readFile } from 'node:fs/promises'
 import { splitPost, validatePost, validateSlug } from './metadata.js'
@@ -32,8 +33,8 @@ async function renderMarkdown(body, slug) {
     mermaid.initialize({
       securityLevel: 'strict', theme: 'base', htmlLabels: false,
       themeVariables: {
-        darkMode: true, background: '#050606', primaryColor: '#050606',
-        primaryBorderColor: '#6f9b72', nodeTextColor: '#eee4c8', lineColor: '#d6a33a',
+        darkMode: true, background: phosphene.background, primaryColor: phosphene.background,
+        primaryBorderColor: phosphene.marker, nodeTextColor: phosphene.heading, lineColor: phosphene.gold,
         fontFamily: 'JetBrains Mono, monospace', fontSize: '18px'
       },
       flowchart: { htmlLabels: false, padding: 6, rankSpacing: 80, diagramPadding: 5 }

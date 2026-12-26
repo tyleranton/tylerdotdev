@@ -30,8 +30,9 @@
   {% elif post and not post.draft %}
   <script type="application/ld+json">{{ post | blogPosting(origin, image) | safe }}</script>
   {% endif %}
-  <meta name="theme-color" content="#050606">
+  <meta name="theme-color" content="{{ phosphene.background }}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/phosphene.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/writing.css">
 </head>

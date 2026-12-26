@@ -1,3 +1,4 @@
+import phosphene from './scripts/brand.js'
 import { seriesPages } from './scripts/series.js'
 import { writeCards } from './scripts/cards.js'
 import { readdir, rm } from 'node:fs/promises'
@@ -6,6 +7,7 @@ import { loadPosts } from './scripts/posts.js'
 export default function (config) {
   const preview = process.env.ELEVENTY_RUN_MODE === 'watch' && process.env.TYLER_PREVIEW === '1'
   config.addGlobalData('preview', preview)
+  config.addGlobalData('phosphene', phosphene)
   let posts
   let series
   let cards
