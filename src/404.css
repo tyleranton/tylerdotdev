@@ -1,0 +1,88 @@
+.mast { padding-bottom: 1.15rem; }
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 51%;
+  align-items: center;
+  padding-block: 2.5rem;
+}
+.scene section { grid-area: 1 / 1; }
+.art {
+  grid-area: 1 / 2;
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+h1 { font-size: clamp(1.6rem, 4.5vw, 2.125rem); line-height: 1.23; font-weight: 400; letter-spacing: -.045em; }
+.number {
+  display: block;
+  font-size: clamp(4rem, 8vw, 5.2rem);
+  line-height: 1.1;
+  margin: 0 0 .15em -.025em;
+  font-weight: 300;
+  letter-spacing: -.06em;
+}
+.number span { color: var(--gold); }
+.path { margin-top: .5rem; color: var(--dim); line-height: 1.75; }
+.path:empty { display: none; }
+.back { font-size: 1rem; margin-top: 1.4rem; }
+.contact { margin-top: 0; border-top: 1px solid var(--rule); padding-top: 1.15rem; }
+
+.terminal, main:has(a:hover, :focus-visible) .unknown { display: none; }
+main:has(a[href="/"]:focus-visible) .terminal,
+main:not(:has(:focus-visible)):has(a[href="/"]:hover) .terminal { display: block; }
+
+/* Trace from the front corner to both sides. Each half of the dashed outline
+   recedes at the same speed as the solid edges appear. */
+.dashes { clip-path: inset(-3% -3% -3% 0) fill-box; }
+.solid { clip-path: inset(-3% 50%) fill-box; }
+main:has(a:hover, :focus-visible) .dashes { clip-path: inset(-3% -3% -3% 102%) fill-box; }
+main:has(a:hover, :focus-visible) .solid { clip-path: inset(-3% -1%) fill-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .middle > * { transition: clip-path 180ms ease-in-out; }
+  main:has(a:hover, :focus-visible) .middle > * { transition-duration: 320ms; }
+}
+
+@media (max-width: 45rem) {
+  .scene { grid-template-columns: minmax(0, 1fr) 46%; padding-block: 2rem; }
+  .number { font-size: 4.4rem; }
+  .path, .back { font-size: .9375rem; }
+  .back { margin-top: 1.2rem; }
+}
+@media (max-width: 34rem), (pointer: coarse) and (max-height: 34rem) and (orientation: landscape) {
+  main { width: min(86vw, 24rem); padding-block: 1.5rem; }
+  .signature { font-size: 1rem; gap: .55rem; }
+  .signature img { width: 32px; height: 32px; }
+  .mast { padding-bottom: .875rem; }
+  .contact { padding-top: .875rem; }
+  .scene { display: block; padding: clamp(2.1rem, 5.5svh, 3rem) 0 clamp(1.65rem, 4.5svh, 2.5rem); }
+  .art { display: none; }
+  h1 { font-size: clamp(1.75rem, 8.15vw, 2.125rem); }
+  .number { font-size: clamp(4rem, 20vw, 5.5rem); margin-bottom: .22em; }
+  .path { margin-top: .45rem; font-size: 1rem; }
+  .back { margin-top: 1.5rem; font-size: 1rem; }
+}
+@media (max-width: 23rem) {
+  main { width: 90vw; }
+  .back { margin-top: 1.25rem; }
+}
+@media (max-height: 35rem) {
+  main { padding-block: .75rem; }
+  .scene { padding-block: .85rem; }
+  .number { font-size: 3.25rem; }
+  .back { margin-top: .75rem; }
+  .mast { padding-bottom: .45rem; }
+  .contact { padding-top: .45rem; }
+  .art { max-height: 55svh; }
+  .tiles .front-edge { display: none; }
+  .signature { font-size: .975rem; gap: .55rem; }
+  .signature img { width: 30px; height: 30px; }
+}
+@media (max-height: 23rem), (max-width: 34rem) and (max-height: 30rem) {
+  main { padding-block: .375rem; }
+  .scene { padding-block: .45rem; }
+  .art { max-height: 49svh; }
+  .back { margin-top: .4rem; }
+  .number { font-size: 3rem; }
+  .path { margin-top: .25rem; }
+}

@@ -7,6 +7,9 @@
   {% set pageTitle = (subject.title + " — Tyler Anton") if subject else title %}
   {% set summary = subject.description if subject else description %}
   <title>{{ pageTitle | escape }}</title>
+  {% if section == "not-found" %}
+  <meta name="robots" content="noindex">
+  {% else %}
   <meta name="description" content="{{ summary | escape }}">
   {% if preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
   <link rel="canonical" href="{{ origin }}{{ page.url }}">
@@ -30,18 +33,22 @@
   {% elif post and not post.draft %}
   <script type="application/ld+json">{{ post | blogPosting(origin, image) | safe }}</script>
   {% endif %}
+  {% endif %}
   <meta name="theme-color" content="{{ phosphene.background }}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/phosphene.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/writing.css">
+  {% if section == "not-found" %}<link rel="stylesheet" href="/404.css">{% endif %}
 </head>
 <body class="{{ section }}" id="top">
   <main>
     {% if section != "home" %}
     <div class="mast">
       <a class="signature" href="/"><img src="/favicon.svg#signature" alt="" width="38" height="38"><span>tyler<span class="dot">.</span>dev</span></a>
+      {% if section != "not-found" %}
       <a class="back" href="{{ '/writing/' if subject else '/' }}"><span aria-hidden="true">←</span> <span class="link-label">{{ 'All writing' if subject else 'Home' }}</span></a>
+      {% endif %}
     </div>
     {% endif %}
     {{ content | safe }}
