@@ -25,7 +25,7 @@ console.log('Evidence:', evidence)
 const work = mkdtempSync(join(tmpdir(), 'tyler-build-'))
 const output = join(work, '_site')
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
-const types = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
+const types = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/vnd.microsoft.icon', '.woff2': 'font/woff2', '.png': 'image/png' }
 const files = new Map()
 const server = createServer((req, res) => {
   const file = files.get(req.url)

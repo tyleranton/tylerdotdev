@@ -6,6 +6,8 @@ Eleventy generates static HTML from Nunjucks layouts and Markdown. The build use
 
 Phosphene generates `src/phosphene.css` for the browser and `scripts/phosphene.json` for Eleventy, SVGs, diagrams and cards. Keep both files with the website. Update them together with `phosphene sync website` from the design system project after building and checking it. Restart the dev server after syncing so imported JSON is refreshed. Layout and artwork geometry stay here. The logo and card artwork use site-specific colors in `scripts/brand.js`.
 
+Edit `src/favicon.njk` to change the icon. Each build renders `/favicon.svg` for the writing header and uses that SVG to generate `/favicon.ico` at 16, 32, 48 and 64 pixels.
+
 ## Run locally
 
 ```sh

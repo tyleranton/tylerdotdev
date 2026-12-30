@@ -17,6 +17,27 @@ function structuredData(html) {
   return JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
 }
 
+function favicon(cwd) {
+  const ico = readFileSync(join(cwd, '_site/favicon.ico'))
+  const sizes = [16, 32, 48, 64]
+  assert.equal(ico.readUInt16LE(0), 0)
+  assert.equal(ico.readUInt16LE(2), 1)
+  assert.equal(ico.readUInt16LE(4), sizes.length)
+  for (const [i, size] of sizes.entries()) {
+    const entry = 6 + i * 16
+    assert.equal(ico[entry], size)
+    assert.equal(ico[entry + 1], size)
+    const length = ico.readUInt32LE(entry + 8)
+    const start = ico.readUInt32LE(entry + 12)
+    const png = ico.subarray(start, start + length)
+    assert.equal(png.length, length)
+    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+    assert.equal(png.readUInt32BE(16), size)
+    assert.equal(png.readUInt32BE(20), size)
+  }
+  return ico
+}
+
 function card(cwd, page) {
   const folder = page === '/writing/' ? '/' : page
   const html = readFileSync(join(cwd, '_site', page, 'index.html'), 'utf8')
@@ -69,6 +90,12 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   assert.ok(!existsSync(join(cwd, '_site/writing/first')))
   assert.equal(read('CNAME').trim(), 'tyler.dev')
   assert.ok(read('index.html').includes('ProfilePage'))
+  const icon = favicon(cwd)
+  for (const html of [read('index.html'), read('writing/index.html'), missing]) {
+    assert.deepEqual(html.match(/<link rel="icon"[^>]*>/g), ['<link rel="icon" href="/favicon.ico">'])
+  }
+  assert.ok(read('writing/index.html').includes('src="/favicon.svg#signature"'))
+  assert.ok(read('favicon.svg').includes('id="signature"'))
   const homeCard = card(cwd, '/')
   assert.equal(card(cwd, '/writing/'), homeCard)
 
@@ -89,6 +116,7 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   assert.deepEqual(sitemapUrls(read), ['/', '/writing/', '/writing/first/', '/writing/post-2/',
     '/writing/post-3/', '/writing/post-4/'].map(path => 'https://tyler.dev' + path))
   assert.equal(homeCard, card(cwd, '/'))
+  assert.deepEqual(favicon(cwd), icon)
   assert.equal(structuredData(first).image, card(cwd, '/writing/first/'))
   const secondCard = card(cwd, '/writing/post-2/')
   const thirdCard = card(cwd, '/writing/post-3/')
@@ -108,7 +136,10 @@ test('draft to publication, navigation, feed and withdrawal in a clean checkout'
   writeFileSync(join(cwd, 'posts/first.md'), note + 'Withdrawn')
   const second = join(cwd, 'posts/post-2.md')
   writeFileSync(second, readFileSync(second, 'utf8').replace('Post 2', 'Updated title'))
+  const iconSource = join(cwd, 'src/favicon.njk')
+  writeFileSync(iconSource, readFileSync(iconSource, 'utf8').replace('{{ phosphene.link }}', '#ffffff'))
   build()
+  assert.notDeepEqual(favicon(cwd), icon)
   assert.notEqual(card(cwd, '/writing/post-2/'), secondCard)
   assert.ok(!existsSync(join(cwd, '_site', new URL(secondCard).pathname)))
   assert.equal(card(cwd, '/writing/post-3/'), thirdCard)

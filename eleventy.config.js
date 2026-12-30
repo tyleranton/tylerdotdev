@@ -1,6 +1,7 @@
 import phosphene from './scripts/brand.js'
 import { seriesPages } from './scripts/series.js'
 import { writeCards } from './scripts/cards.js'
+import { writeFavicon } from './scripts/favicon.js'
 import { readdir, rm } from 'node:fs/promises'
 import { loadPosts } from './scripts/posts.js'
 
@@ -60,7 +61,10 @@ export default function (config) {
     }
     cards = await writeCards(dir.output, [...posts, ...series])
   })
-  config.on('eleventy.after', async ({ dir }) => {
+  config.on('eleventy.after', async ({ dir, results }) => {
+    const favicon = results.find(page => page.url === '/favicon.svg')
+    if (favicon) await writeFavicon(dir.output, favicon.content)
+
     // The writing tree is rebuilt above, but the shared homepage card lives at the root.
     if (!['_site', '_preview'].includes(dir.output)) return
     for (const name of await readdir(dir.output)) {
